@@ -1,0 +1,9 @@
+audio.example.com {
+    basic_auth {
+        estudio SUSTITUIR_POR_HASH_DE_CADDY
+    }
+    request_body {
+        max_size 53477376
+    }
+    reverse_proxy 127.0.0.1:5085
+}

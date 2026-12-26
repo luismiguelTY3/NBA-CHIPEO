@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf" content="{{csrf}}">
+  <meta name="theme-color" content="#08080b">
+  <link rel="icon" href="/static/mamoi.png">
+  <link rel="stylesheet" href="/static/style.css">
+  <title>Mamoi Bypass · Conversión automática</title>
+  <script defer src="/static/studio.js"></script>
+</head>
+<body>
+{% macro i(name) %}<svg class="ico" aria-hidden="true"><use href="/static/icons.svg#{{name}}"/></svg>{% endmacro %}
+<header>
+  <div class="wrap row spread">
+    <div class="brand row"><img src="/static/mamoi.png" width="93" height="54" alt="Mamoi Music">Mamoi <span>Bypass</span></div>
+    <div id="health" class="row"><i></i><span>Conectando</span></div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="title row spread">
+    <h1><span aria-hidden="true">//</span> Conversión automática</h1>
+    <span class="format row">Audio {{i('ArrowRight')}} <b>WAV + OGG</b></span>
+  </div>
+  <section class="card">
+    <div class="modes">
+      <label><input type="radio" name="mode" value="normal" checked>Sin efecto</label>
+      <label><input type="radio" name="mode" value="custom">Personalizado</label>
+      <label><input type="radio" name="mode" value="fast">Aplicar 2.3×</label>
+    </div>
+    <p id="modeHint" role="status"></p>
+    <section id="custom" hidden>
+      <div class="tbar"><label><input type="checkbox" id="link"> Vincular tono y velocidad</label>
+      <div><button id="undoSpeed">Quitar 2.3×</button> <button id="resetMix">Restablecer</button></div></div>
+      <div id="sliders"></div>
+      <div class="tbar"><label><input type="checkbox" id="limit" checked> Limitador</label>
+      <label>Calidad OGG <select id="quality">{% for v in [96,128,160,192,224,256,320] %}<option value="{{v}}" {% if v==256 %}selected{% endif %}>{{v}} kb/s</option>{% endfor %}</select></label></div>
+      <div id="retry" hidden><span id="last"></span><button id="again">Volver a procesar</button></div>
+    </section>
+    <label id="drop" for="file">
+      <input id="file" type="file" aria-label="Seleccionar archivo de audio">
+      <span class="art" aria-hidden="true"><canvas id="decor"></canvas></span>
+      <span class="upload">{{i('UploadCloud')}}</span>
+      <strong id="dropTitle">Suelta tu audio aquí</strong>
+      <span class="sub"><span id="pick">Selecciona un archivo</span> o arrástralo para empezar</span>
+      <span class="limits">MP3, WAV, OGG, M4A, FLAC y más · Hasta 50 MiB y 8 min</span>
+    </label>
+    <div class="settings">
+      <div>{{i('Gauge')}}<span>Velocidad<strong>{{speed}}×</strong></span></div>
+      <div>{{i('Music')}}<span>Tono<strong title="Semitonos">+{{pitch}} st</strong></span></div>
+      <div>{{i('Volume2')}}<span>Ganancia<strong>{{gain|string|replace('-', '−')}} dB</strong></span></div>
+      <div>{{i('AudioLines')}}<span>Limitador<strong class="active">Activo</strong></span></div>
+    </div>
+  </section>
+  <section class="card book">
+    <div class="row spread bar">
+      <h2 class="row">{{i('History')}} Registro de sesión <span id="count">0</span></h2>
+      <span id="logState" role="status">Sin actividad</span>
+    </div>
+    <div id="empty">
+      <div class="emptyIcon">{{i('FolderOpen')}}</div>
+      <strong>Aún no hay conversiones</strong>
+      <p>Al subir una pista aparecerán aquí sus dos enlaces de descarga.</p>
+    </div>
+    <div id="list" role="log" aria-label="Conversiones de esta sesión"></div>
+  </section>
+  <footer class="row spread">
+    <span class="row">{{i('ShieldCheck')}} {{'Proceso local' if local else 'Proceso en servidor'}} · Descarga tus archivos antes de recargar o cerrar la pestaña.</span>
+    <span>Mamoi Bypass / 2.1</span>
+  </footer>
+</main>
+<template id="entry">
+  <article class="entry">
+    <div class="row track">
+      <span class="tile">{{i('Music2')}}</span>
+      <div class="info">
+        <strong class="name"></strong>
+        <div class="row hint"><time></time><span class="size"></span><span class="state"></span></div>
+      </div>
+      <canvas class="wave" width="320" height="74" aria-hidden="true" hidden></canvas>
+    </div>
+    <div class="loading" hidden></div>
+    <div class="data" hidden></div>
+    <div class="roblox" hidden>Roblox Speed: <b></b><span title="Velocidad de reproducción para recuperar el ritmo original" aria-label="Velocidad de reproducción para recuperar el ritmo original">i</span></div>
+    <audio class="listen" controls preload="none" hidden></audio><div class="save" hidden>
+      <div class="out"><span class="outname"></span><small>48 kHz · Estéreo</small></div>
+      <div class="links">
+        <a class="wav" download>{{i('Download')}}Descargar WAV</a>
+        <a class="ogg" download>{{i('Download')}}Descargar OGG</a>
+      </div>
+    </div>
+    <p class="error" hidden></p>
+  </article>
+</template>
+</body>
+</html>
